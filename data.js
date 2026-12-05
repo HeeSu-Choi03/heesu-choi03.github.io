@@ -387,6 +387,7 @@ const DATA = {
 
   awards: [
     { date: "2026.11", title: "SK하이닉스 AI 해커톤 2026 본선 진출", by: "두 차례 온라인 예선 통과 · 상위 200명 본선 진출" },
+    { date: "2026.11", title: "캡스톤 페스티벌 2026 학과 우수작", by: "지워진 코드 검색엔진 · 팀 깻잎 (분류 · 검색 담당)", link: "#deleted-code-search" },
     { date: "2026.08", title: "2026년 1학기 소프트웨어학과 차석", by: "단국대학교" },
     { date: "2026.06", title: "MESH HACKATHON with AWS 최우수상", by: "장소 기반 콘텐츠 공유 서비스 '여운' 백엔드", link: "#yeowoon" },
     { date: "2026.02", title: "2025년 2학기 전교 남자 수석", by: "단국대학교" },
