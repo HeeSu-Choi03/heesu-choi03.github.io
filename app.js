@@ -78,7 +78,6 @@ function render() {
       <h3>${p.title}</h3>
       <p class="tagline">${p.summary}</p>
       <dl class="solve-body">${p.points.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
-      <p class="meta">${p.authors}</p>
     </article>`).join("")}`;
 
   $("#awards").innerHTML = `<h2>수상 · 대회</h2><ul class="awards">${DATA.awards.map((a) => `
