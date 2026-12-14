@@ -23,35 +23,67 @@ const adrHtml = (rows) => !rows.length ? "" : `
   </table>
   ${rows.length > ADR_PRINT_ROWS ? `<p class="print-only note">외 ${rows.length - ADR_PRINT_ROWS}건은 웹에서 볼 수 있습니다.</p>` : ""}`;
 
-const projectHtml = (p) => `
-  <article class="project" id="${p.id}" data-field="${p.field}">
-    <label class="pick"><input type="checkbox" checked> PDF에 포함</label>
-    <header>
-      <h3>${p.name}</h3>
-      <p class="meta">${p.period} · ${p.context}</p>
-    </header>
-    <p class="tagline">${p.tagline}</p>
-    <p class="role"><b>맡은 일</b> ${p.role}</p>
-    <ul class="chips">${p.stack.map((s) => `<li>${s}</li>`).join("")}</ul>
-    <div class="results"><b>결과</b>${list(p.results)}</div>
-    <div class="solved">
-      <h4 class="sub">문제 해결</h4>
-      ${p.solved.map(solveHtml).join("")}
+const chipsHtml = (stack, max) => {
+  const shown = stack.slice(0, max);
+  const rest = stack.length - shown.length;
+  return `<ul class="chips">${shown.map((s) => `<li>${s}</li>`).join("")}${rest > 0 ? `<li class="rest">+${rest}</li>` : ""}</ul>`;
+};
+
+// 갤러리 카드의 앞면. 카드 보기에서만 보인다.
+const faceHtml = (p) => `
+  <div class="face">
+    <div class="thumb ${p.imageFit || "cover"}">${p.thumb || p.image ? `<img src="${p.thumb || p.image}" alt="" loading="lazy">` : ""}</div>
+    <div class="face-body">
+      <p class="face-meta">${p.period}${p.badge ? `<span class="badge">${p.badge}</span>` : ""}</p>
+      <h3><button type="button" class="open" data-open="${p.id}">${p.name}</button></h3>
+      <p class="face-tag">${p.tagline}</p>
+      ${chipsHtml(p.stack, p.featured ? 5 : 3)}
+      ${p.featured && p.solved.length ? `<p class="face-solve"><span>문제 해결</span>${p.solved[0].title}</p>` : ""}
     </div>
-    <details class="more">
-      <summary>구현 내용 · 기술 선택 더 보기</summary>
-      ${p.image ? `<a href="${p.image}" target="_blank" rel="noopener" title="눌러서 원본 크기로 보기"><img class="shot${p.imageWide ? " wide" : ""}" src="${p.image}" alt="${p.imageAlt}" loading="lazy"></a>` : ""}
-      <h4 class="sub">구현 내용</h4>
-      ${list(p.more.features)}
-      ${adrHtml(p.more.adr)}
-      ${p.more.solved.length ? `<h4 class="sub">그 밖의 문제 해결</h4>${p.more.solved.map(solveHtml).join("")}` : ""}
-      <h4 class="sub">배운 점</h4>
-      <p>${p.more.learned}</p>
-    </details>
-    <footer>
-      <a href="${p.repo}">${short(p.repo)}</a>
-      <button type="button" class="toggle">자세히 보기</button>
-    </footer>
+  </div>`;
+
+const figHtml = (src, alt, wide, note) => !src ? "" : `
+  <a class="shot-link" href="${src}" target="_blank" rel="noopener" title="눌러서 원본 크기로 보기"><img class="shot${wide ? " wide" : ""}" src="${src}" alt="${alt || ""}" loading="lazy"></a>
+  ${note ? `<p class="shot-note">${note}</p>` : ""}`;
+
+// 상세. 카드 보기에서는 눌렀을 때 뜨는 창, 이어보기와 PDF에서는 본문으로 그대로 펼쳐진다.
+const bodyHtml = (p) => `
+  <dialog class="body" aria-label="${p.name}">
+    <form method="dialog" class="close-row"><button class="close">닫기</button></form>
+    <div class="sheet">
+      <header>
+        <h3>${p.name}</h3>
+        <p class="meta">${p.period}</p>
+        <p class="meta">${p.context}</p>
+      </header>
+      <p class="tagline">${p.tagline}</p>
+      ${figHtml(p.image, p.imageAlt, p.imageWide, p.imageNote)}
+      ${figHtml(p.image2, p.image2Alt, p.imageWide, p.image2Note)}
+      <p class="role"><b>맡은 일</b> ${p.role}</p>
+      ${chipsHtml(p.stack, 99)}
+      <div class="results"><b>결과</b>${list(p.results)}</div>
+      <div class="solved">
+        <h4 class="sub">문제 해결</h4>
+        ${p.solved.map(solveHtml).join("")}
+      </div>
+      <details class="more">
+        <summary>구현 내용 · 기술 선택 더 보기</summary>
+        <h4 class="sub">구현 내용</h4>
+        ${list(p.more.features)}
+        ${adrHtml(p.more.adr)}
+        ${p.more.solved.length ? `<h4 class="sub">그 밖의 문제 해결</h4>${p.more.solved.map(solveHtml).join("")}` : ""}
+        <h4 class="sub">배운 점</h4>
+        <p>${p.more.learned}</p>
+      </details>
+      <footer><a href="${p.repo}">${short(p.repo)}</a></footer>
+    </div>
+  </dialog>`;
+
+const projectHtml = (p) => `
+  <article class="project${p.featured ? " featured" : ""}" id="${p.id}" data-field="${p.field}">
+    <label class="pick"><input type="checkbox" checked> PDF에 포함</label>
+    ${faceHtml(p)}
+    ${bodyHtml(p)}
   </article>`;
 
 function render() {
@@ -69,6 +101,14 @@ function render() {
       <ul class="facts">${pr.facts.map((f) => `<li>${f}</li>`).join("")}</ul>
     </div>
     <img class="photo" src="${pr.photo}" alt="${pr.name} 사진">`;
+
+  $("#glance").innerHTML = `<h2>프로젝트 한눈에 보기</h2>
+    <ul class="glance">${DATA.projects.map((p) => `
+      <li data-id="${p.id}">
+        <button type="button" class="g-name" data-open="${p.id}">${p.name}</button>
+        <span class="g-kind">${p.kind}</span>
+        <span class="g-sum">${p.glance}</span>
+      </li>`).join("")}</ul>`;
 
   $("#project-list").innerHTML = DATA.projects.map(projectHtml).join("");
 
@@ -97,6 +137,15 @@ function setFilter(field) {
   press($("#filter"), $(`#filter [data-filter="${field}"]`));
 }
 
+// 카드 보기에서는 상세 창을 열고, 이어보기에서는 그 프로젝트로 스크롤한다.
+function openProject(id) {
+  const art = document.getElementById(id);
+  if (!art) return;
+  if (art.hidden) setFilter("");
+  if (document.body.classList.contains("cards")) $("dialog.body", art).showModal();
+  else art.scrollIntoView();
+}
+
 function bind() {
   $("#view").addEventListener("click", (e) => {
     const btn = e.target.closest("button");
@@ -110,14 +159,18 @@ function bind() {
     if (btn) setFilter(btn.dataset.filter);
   });
 
-  // 카드 보기에서 한 프로젝트를 펼치고 접기
-  $("#project-list").addEventListener("click", (e) => {
-    const btn = e.target.closest(".toggle");
-    if (!btn) return;
-    const card = btn.closest(".project");
-    const open = card.classList.toggle("open");
-    $(".more", card).open = open; // 펼친 카드는 상세까지 한 번에
-    btn.textContent = open ? "접기" : "자세히 보기";
+  document.addEventListener("click", (e) => {
+    const open = e.target.closest("[data-open]");
+    if (open) return openProject(open.dataset.open);
+    // 수상 목록의 "프로젝트 보기" 같은 #프로젝트 링크
+    const a = e.target.closest('a[href^="#"]');
+    const target = a && document.getElementById(a.getAttribute("href").slice(1));
+    if (target?.classList.contains("project")) {
+      e.preventDefault();
+      openProject(target.id);
+    }
+    // 창 바깥(어두운 배경)을 누르면 닫는다
+    if (e.target.matches("dialog.body")) e.target.close();
   });
 
   // PDF 내보내기 모드: 이때만 체크박스가 보인다
@@ -125,7 +178,13 @@ function bind() {
   const count = () => {
     const picks = $$(".pick input");
     $("#export-count").textContent = `${picks.filter((c) => c.checked).length} / ${picks.length}개 선택`;
-    picks.forEach((c) => c.closest(".project").classList.toggle("skip", !c.checked));
+    const skipped = new Set();
+    picks.forEach((c) => {
+      const card = c.closest(".project");
+      card.classList.toggle("skip", !c.checked);
+      if (!c.checked) skipped.add(card.id);
+    });
+    $$("#glance li").forEach((li) => li.classList.toggle("skip", skipped.has(li.dataset.id)));
   };
   const exporting = (on) => {
     if (on) setFilter(""); // 선택은 전체 목록에서 한다

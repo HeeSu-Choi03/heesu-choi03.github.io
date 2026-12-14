@@ -21,6 +21,10 @@ const DATA = {
   projects: [
     {
       id: "ilhanmankeum",
+      featured: true,
+      kind: "팀 4인 · 백엔드",
+      glance: "이중화한 AWS 인프라와 장기 키 없는 자동 배포를 직접 구축",
+      imageFit: "contain",
       name: "일한만큼",
       field: "백엔드",
       period: "2026.11.06 – 11.14",
@@ -33,9 +37,9 @@ const DATA = {
       imageWide: true,
       imageAlt: "일한만큼 AWS 인프라 구성도: ALB, 두 가용 영역의 Auto Scaling EC2, RDS Multi-AZ, GitHub Actions 배포 흐름",
       results: [
-        "API 75개 구현 · 배포",
         "ALB + Auto Scaling(2AZ) + RDS Multi-AZ, main 병합 시 서버 롤링 교체와 실패 시 자동 복구",
-        "화면 264장 · 실제 API 응답 20개 문서화",
+        "AWS 장기 액세스 키 없이 OIDC로 배포",
+        "AI는 서류 읽기와 번역만, 금액 계산과 판단은 코드가 하도록 설계해 잘못 읽은 값이 결과로 바로 이어지지 않음",
       ],
       solved: [
         {
@@ -85,6 +89,11 @@ const DATA = {
 
     {
       id: "deleted-code-search",
+      featured: true,
+      badge: "캡스톤 페스티벌 장려상",
+      kind: "팀 3인 · AI · 데이터",
+      glance: "지워진 함수 135만 건 데이터셋과 삭제 이유 분류기, 캡스톤 페스티벌 장려상",
+      imageFit: "contain",
       name: "지워진 코드 검색엔진",
       field: "AI · 데이터",
       period: "2026.09 – 2026.11",
@@ -95,7 +104,7 @@ const DATA = {
       repo: "https://github.com/Deleted-Code-Search/Deleted-Code-Search",
       image: "img/deleted-code-architecture.svg",
       imageWide: true,
-      imageAlt: "지워진 코드 검색엔진 구조도: 저장소 100개에서 채굴, 필터, 맥락 결합, 이유 분류를 거쳐 데이터셋 · 키워드 색인 · 의미 검색 벡터 · 통계를 만들고 웹에서 검색",
+      imageAlt: "지워진 코드 검색엔진 구조도: 저장소 100개에서 채굴, 필터, 맥락 결합, 이유 분류를 거쳐 데이터셋 · 키워드 색인 · 의미 검색 벡터 · 통계를 만들고 FastAPI와 웹으로 제공. 아래에 분류 정확도(60%, 기준선 38%와 33%)와 검색 관련성(6개 대 3개) 평가",
       results: [
         "오픈소스 100개 저장소에서 의미 있게 지워진 함수 135만 건을 모아 공개 (500건은 사람이 삭제 이유를 직접 확정)",
         "'왜 지웠나'를 맞히는 분류기: 정답을 가려 둔 100건에서 60% 정답, 커밋 키워드 규칙(33%)이나 AI에게 바로 묻기(38%)보다 높음",
@@ -152,6 +161,10 @@ const DATA = {
 
     {
       id: "talkqquest",
+      featured: true,
+      kind: "팀 4인 · 백엔드",
+      glance: "인프라 담당이 없던 팀에서 EC2 · S3 · 자동 배포를 처음부터 구축, AI 응답 검증을 분리",
+      imageFit: "contain",
       name: "톡깨 (TalkQQuest)",
       field: "백엔드",
       period: "2026.06 – 2026.08",
@@ -160,11 +173,13 @@ const DATA = {
       role: "인증 · 결제 · 뱃지 · 리포트 도메인, AWS 인프라와 CI/CD",
       stack: ["TypeScript", "Node.js", "Express", "Prisma", "MySQL", "Redis", "AWS EC2 · S3", "GitHub Actions"],
       repo: "https://github.com/HeeSu-Choi03/TalkQQuest-backend",
-      image: "img/talkqquest-ai-flow.svg",
+      image: "img/talkqquest-system.svg",
+      image2: "img/talkqquest-ai-flow-seq.svg",
+      image2Note: "확대: AI 응답 한 번이 지나는 길. 남색(④⑤)이 제가 도입한 별도 LLM 검증(judge)입니다.",
       imageWide: true,
-      imageAlt: "톡깨 AI 대화 응답 흐름: 정체 질문 확인, 답변 생성, 형식 검증, 별도 LLM 관련성 검증, 재생성",
+      imageAlt: "톡깨 백엔드 전체 구성: 앱이 API 서버를 호출하고, 서버는 도메인 모듈과 AI 계층으로 나뉘며 MySQL, Redis, S3와 외부 서비스에 연결됩니다. PR 리뷰, 통합 테스트, EC2 배포 흐름",
+      image2Alt: "톡깨 AI 응답 흐름: 정체 질문 확인, 답변 생성, 형식 검증, 별도 LLM 관련성 검증, 최대 3회 재생성",
       results: [
-        "커밋 163개 · 이슈 68개",
         "인프라 담당이 없던 팀에서 EC2 · S3 · 자동 배포를 처음부터 구축",
         "담당 도메인 외 대화 · 알림 · 미션 영역의 버그도 발견 즉시 수정",
       ],
@@ -215,6 +230,15 @@ const DATA = {
 
     {
       id: "yeowoon",
+      badge: "해커톤 최우수상",
+      kind: "팀 · 백엔드",
+      glance: "MESH HACKATHON with AWS 최우수상, 인증 · 공통 응답 체계와 캡슐 API 담당",
+      thumb: "img/yeowoon-thumb.jpg",
+      image: "img/yeowoon-screens.jpg",
+      imageWide: true,
+      imageFit: "cover",
+      imageAlt: "여운 앱 화면 세 장: 순간 남기기, 주변 캡슐을 지도에서 발견, 캡슐 상세와 좋아요",
+      imageNote: "예시 데이터로 로컬에서 실행해 캡처한 화면입니다. 화면은 팀 프론트엔드이고, 제가 구현한 것은 이 화면 뒤의 인증 · 캡슐 수정 · 삭제 · 좋아요 API입니다.",
       name: "여운 (Yeo-woon)",
       field: "백엔드",
       period: "2026.06.27 – 06.28",
@@ -264,6 +288,9 @@ const DATA = {
 
     {
       id: "pet-activity",
+      kind: "개인 · 영상 · 그래픽스",
+      glance: "검출하지 못하는 비율을 37.2%에서 21.0%로 낮춤",
+      imageFit: "contain",
       name: "애완동물 활동 분석기",
       field: "영상 · 그래픽스",
       period: "2026.05 – 2026.06",
@@ -299,6 +326,9 @@ const DATA = {
 
     {
       id: "webgl-room",
+      kind: "개인 · 영상 · 그래픽스",
+      glance: "엔진 없이 WebGL2만으로 3D 강의실과 Phong 셰이딩을 구현",
+      imageFit: "cover",
       name: "WebGL 인터랙티브 강의실",
       field: "영상 · 그래픽스",
       period: "2025.10 – 2025.12",
@@ -331,6 +361,10 @@ const DATA = {
 
     {
       id: "dkurpg",
+      badge: "수업 평가 2위",
+      kind: "팀 · 게임",
+      glance: "핵심 시스템을 설계하고 수업 최종 평가 2위",
+      imageFit: "cover",
       name: "DKURPG",
       field: "게임",
       period: "2025.03 – 2025.06",
