@@ -59,6 +59,7 @@ const bodyHtml = (p) => `
       <p class="tagline">${p.tagline}</p>
       ${figHtml(p.image, p.imageAlt, p.imageWide, p.imageNote)}
       ${figHtml(p.image2, p.image2Alt, p.imageWide, p.image2Note)}
+      ${figHtml(p.image3, p.image3Alt, p.imageWide, p.image3Note)}
       <p class="role"><b>맡은 일</b> ${p.role}</p>
       ${chipsHtml(p.stack, 99)}
       <div class="results"><b>결과</b>${list(p.results)}</div>
@@ -106,11 +107,20 @@ function render() {
     <ul class="glance">${DATA.projects.map((p) => `
       <li data-id="${p.id}">
         <button type="button" class="g-name" data-open="${p.id}">${p.name}</button>
-        <span class="g-kind">${p.kind}</span>
+        <span class="g-kind">${p.period} · ${p.kind}</span>
         <span class="g-sum">${p.glance}</span>
       </li>`).join("")}</ul>`;
 
-  $("#project-list").innerHTML = DATA.projects.map(projectHtml).join("");
+  // 대표 프로젝트(앞의 featured)와 그 외를 소제목으로 나눈다. 순서는 시간순이 아니라 대표성 순이다.
+  const group = (p) => (p.featured ? "main" : "more");
+  const title = { main: "대표 프로젝트", more: "그 외 프로젝트" };
+  let prev = "";
+  $("#project-list").innerHTML = DATA.projects.map((p) => {
+    const g = group(p);
+    const head = g !== prev ? `<h3 class="group-title" data-group="${g}">${title[g]}</h3>` : "";
+    prev = g;
+    return head + projectHtml(p).replace('<article class="project', `<article data-group="${g}" class="project`);
+  }).join("");
 
   $("#papers").innerHTML = `<h2>논문</h2>${DATA.papers.map((p) => `
     <article class="paper">
@@ -134,6 +144,7 @@ function press(group, btn) {
 
 function setFilter(field) {
   $$(".project").forEach((a) => (a.hidden = !!field && a.dataset.field !== field));
+  $$(".group-title").forEach((t) => (t.hidden = !$(`.project[data-group="${t.dataset.group}"]:not([hidden])`)));
   press($("#filter"), $(`#filter [data-filter="${field}"]`));
 }
 
